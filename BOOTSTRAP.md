@@ -338,6 +338,7 @@ re-forked the config:
 |---|---|
 | Ghostty opens and immediately errors | `tmux` not installed (§2.1) |
 | Prompt is bare `%` | `powerlevel10k` missing, or `~/.zshrc` is not a symlink (§3) |
+| tmux popups (sessionx, AI Cmd) render grey | tmux ≥3.8 greys popups by default; `tmux.conf` pins `popup-style default` — check it is not overridden |
 | nushell starts with no prompt/completions | the `Library/Application Support` symlink (§3) |
 | A Karabiner rule does nothing, EventViewer shows the key | device marked *ignore* in Devices tab (§6.1) |
 | Karabiner rule fires only with no modifier held | missing `"modifiers": {"optional": ["any"]}` in the rule |
