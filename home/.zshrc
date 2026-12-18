@@ -197,6 +197,7 @@ alias gp="git push"
 alias ga="git add ."
 alias gd="git diff"
 alias gl="git log --oneline --graph --decorate -20"
+alias gm="git checkout main && git pull"
 
 # Applications
 alias nv="nvim"
