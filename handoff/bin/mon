@@ -39,6 +39,9 @@ read_input() {
   for n in {1..6}; do
     v=$($M display "$id" get input 2>/dev/null)
     [[ $v == <-> ]] || continue
+    # Seen from the company Mac the monitors echo the input in both bytes
+    # (0x1B1B for 27); the input code lives in the low byte only.
+    v=$(( v & 0xFF ))
     [[ $v == "$seen" ]] && { print -- "$v"; return 0 }
     seen=$v
   done

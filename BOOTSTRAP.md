@@ -301,14 +301,10 @@ keyboard's own keymap repo, not here. The sentinel table in
 `handoff/README.md` is the contract between the two — if the keyboard was never
 flashed with it, Karabiner will never see a sentinel.
 
-**6.8 Stream Deck profile.** `handoff/streamdeck/` is **gitignored** — the
-profile and its icons are not in this repo and will not arrive with the clone.
-Copy them from the reference machine if the human wants the Stream Deck buttons.
-
-**6.9 tmux plugins.** Open tmux and press `prefix` + `I` once (TPM installs the
+**6.8 tmux plugins.** Open tmux and press `prefix` + `I` once (TPM installs the
 plugins listed in `tmux/tmux.conf`).
 
-**6.10 nvim plugins.** First `nvim` launch syncs lazy.nvim. Mason then pulls
+**6.9 nvim plugins.** First `nvim` launch syncs lazy.nvim. Mason then pulls
 `pyright`/`ruff`/`gopls` on demand. `markdown-preview.nvim` has a build step
 needing node/yarn.
 
