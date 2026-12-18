@@ -3,7 +3,7 @@
 //
 //   mxbolt              report host count and current slot
 //   mxbolt <1|2|3>      switch to host slot (as labelled on the device)
-//   mxbolt -d <n> ...   address receiver device index n (default 1)
+//   mxbolt -d <n> ...   address receiver device index n (default: autodiscover)
 //   mxbolt -q ...       no output, exit code only
 //
 // Goes through the receiver rather than a directly Bluetooth-connected mouse:
@@ -79,10 +79,48 @@ static int exchange(hid_device *h, unsigned char feat, unsigned char func,
     return readReply(h, out, outlen, timeout);
 }
 
+// Consume any reports the receiver has queued from before we opened it. Without
+// this, the first probe can match a stale reply from the previous mxbolt run
+// (pairing with g_idx by chance) and discovery silently skips the right device.
+static void drain(hid_device *h) {
+    unsigned char buf[64];
+    for (int i = 0; i < 32; i++) {
+        if (hid_read(h, buf, sizeof(buf)) <= 0) return;
+    }
+}
+
+// Ask one device index for feature 0x1814. Returns its feature index (chi), or
+// 0 if the device is offline, missing, or does not expose ChangeHost. Saves and
+// restores g_idx so callers can probe without disturbing state.
+static unsigned char probeChangeHost(hid_device *h, unsigned char idx) {
+    unsigned char saved = g_idx, rx[64];
+    unsigned char fp[2] = { (FEAT_CHANGEHOST >> 8) & 0xFF, FEAT_CHANGEHOST & 0xFF };
+    g_idx = idx;
+    int n = exchange(h, 0x00, (0x00 << 4) | SW_ID, fp, 2, rx, sizeof(rx), 2.0);
+    g_idx = saved;
+    if (n <= 0 || rx[2] == ERR_BYTE) return 0;
+    return rx[4];
+}
+
+// Pick the first paired device that responds to ChangeHost. In practice this is
+// the Easy-Switch pointer on this receiver - usually the only one, since the
+// Glove80 goes direct over BLE and other Logitech devices tend not to expose
+// 0x1814. A different pairing order on either Mac is handled transparently.
+static unsigned char discover(hid_device *h) {
+    for (unsigned char i = 1; i <= 6; i++) {
+        if (probeChangeHost(h, i)) return i;
+    }
+    return 0;
+}
+
 int main(int argc, char **argv) {
     int target = -1;
+    int explicit_idx = 0;
     for (int i = 1; i < argc; i++) {
-        if (!strcmp(argv[i], "-d") && i + 1 < argc) g_idx = (unsigned char)atoi(argv[++i]);
+        if (!strcmp(argv[i], "-d") && i + 1 < argc) {
+            g_idx = (unsigned char)atoi(argv[++i]);
+            explicit_idx = 1;
+        }
         else if (!strcmp(argv[i], "-q")) g_quiet = 1;
         else target = atoi(argv[i]) - 1;   // 1-based on the command line
     }
@@ -106,6 +144,16 @@ int main(int argc, char **argv) {
     hid_device *h = hid_open_path(path);
     if (!h) { fprintf(stderr, "Nie moge otworzyc odbiornika\n"); return 2; }
     hid_set_nonblocking(h, 1);
+    drain(h);
+
+    if (!explicit_idx) {
+        unsigned char found = discover(h);
+        if (!found) {
+            fprintf(stderr, "Zadne urzadzenie na odbiorniku nie wspiera ChangeHost (probowano -d 1..6)\n");
+            hid_close(h); hid_exit(); return 3;
+        }
+        g_idx = found;
+    }
 
     unsigned char rx[64];
     unsigned char fp[2] = { (FEAT_CHANGEHOST >> 8) & 0xFF, FEAT_CHANGEHOST & 0xFF };
