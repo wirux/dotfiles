@@ -197,6 +197,7 @@ alias gp="git push"
 alias ga="git add ."
 alias gd="git diff"
 alias gl="git log --oneline --graph --decorate -20"
+# gm is a function — see the FUNCTIONS section
 
 # Applications
 alias nv="nvim"
@@ -239,6 +240,23 @@ peek() {
 
 mkcd() {
   mkdir -p "$1" && cd "$1"
+}
+
+# gm - go back to the repo's default branch and pull. Reads origin/HEAD rather
+# than assuming main, because some repos are still on master.
+gm() {
+  local head
+  head=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)
+  if [ -z "$head" ]; then
+    # A fresh clone usually has origin/HEAD, but `git remote add` never sets it.
+    git remote set-head origin --auto >/dev/null 2>&1
+    head=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null)
+  fi
+  if [ -z "$head" ]; then
+    print -u2 "gm: no origin/HEAD - try: git remote set-head origin --auto"
+    return 1
+  fi
+  git checkout "${head#origin/}" && git pull
 }
 
 # =============================================================================

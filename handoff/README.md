@@ -26,10 +26,16 @@ Needs `hidapi` (`brew install hidapi`) and Xcode command line tools.
 mxbolt            # hostow=3  aktualny=2  (slot 3)
 mxbolt 1          # switch the mouse to slot 1
 mxbolt -q 3       # ... quietly, exit code only
-mxbolt -d 2       # address receiver device index 2 (default 1)
+mxbolt -d 2       # force receiver device index 2 (default: autodiscover)
 ```
 
 Slot numbers are 1-based, matching the labels on the device.
+
+Without `-d`, mxbolt scans receiver indices 1..6 and picks the first paired
+device that answers `getFeature(0x1814)` with a non-zero feature index — i.e.
+the one Easy-Switch pointer on this receiver. This matters because the two Macs
+pair devices in different orders: the private Mac's receiver has the mouse at
+idx 1, the company Mac's at idx 2. A single build of mxbolt works on both.
 
 ## mon
 
@@ -120,8 +126,11 @@ Two things that cost hours and will do so again:
   modifier may be held when the sentinel fires; without `optional`, the rule
   matches only when no modifier is down.
 
-Karabiner runs `shell_command` in a minimal environment — use absolute paths,
-never `$HOME`.
+Karabiner runs `shell_command` through `/bin/sh` in a minimal environment:
+`PATH` is only `/usr/bin:/bin:/usr/sbin:/sbin`, so never rely on it — spell the
+command out. `HOME` *is* set, and the rules use `$HOME/...` on purpose: the two
+Macs have different user names (`adamwilczek` / `adam.wilczek`), so one
+`karabiner.json` serves both only if no absolute home path is baked in.
 
 ## Desk wiring
 
