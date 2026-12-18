@@ -1,6 +1,8 @@
 *
 !/.gitignore
 !/BOOTSTRAP.md
+!/git/
+!/git/config
 !/home/
 !/iterm2/
 !/karabiner/

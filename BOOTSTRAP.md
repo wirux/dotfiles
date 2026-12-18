@@ -111,7 +111,7 @@ Pass: no `MISSING` in the required set.
 
 ---
 
-## 3. Wiring — the only three things that are not automatic
+## 3. Wiring — the things that are not automatic
 
 Everything else (`nvim/`, `tmux/`, `ghostty/`, `karabiner/`, `opencode/`,
 `aichat/`, `starship/`) is read straight out of `~/.config` by the tool itself.
@@ -150,6 +150,32 @@ ls -d ~/.tmux/plugins/tpm
 
 (`-d`, not plain `-l` — otherwise the listing follows the nushell symlink into
 the directory and you cannot see whether the link exists at all.)
+
+### 3.1 Shared git settings
+
+`git/config` holds the settings both machines want — notably
+`push.autoSetupRemote`, without which `git push` (and the `gp` alias) refuses
+every branch that does not exist on the remote yet. Git does **not** load it on
+its own: `~/.config/git/config` is read only when `~/.gitconfig` is absent, and
+it is not. Wire it in once:
+
+```sh
+git config --global include.path "~/.config/git/config"
+```
+
+Keep the tilde quoted — git stores it literally and expands it per user, which
+is the whole point on a machine with a different user name.
+
+Identity stays out of the repo. `~/.gitconfig` keeps `user.name` / `user.email`
+(different address on the company Mac) and anything else machine-local.
+
+Verify:
+
+```sh
+git config --get push.autoSetupRemote     # true
+git config --get init.defaultBranch       # main
+git config --get user.email               # the right address for THIS machine
+```
 
 Pass: all three are symlinks pointing into `~/.config`, and tpm exists.
 
@@ -323,6 +349,8 @@ re-forked the config:
 | `mxbolt` says no device supports ChangeHost | mouse not paired to **this** receiver (§6.6), or try `-d 1` … `-d 6` |
 | `mon` says a monitor "refused input" | monitor behind a dock/hub — DDC does not pass (§6.6) |
 | `mon status` shows `other(-7)` or `unknown` intermittently | a read failure is noise, not signal — re-run; do not treat it as state |
+| `git push` says "current branch has no upstream" | `git/config` not included from `~/.gitconfig` (§3.1) |
+| `gm` says "no origin/HEAD" | `git remote add` never sets it — `git remote set-head origin --auto` |
 | Any git command in `~/.config` fails on SSH | `.envrc` points at a key this machine does not have (§6.4) |
 
 ---

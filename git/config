@@ -1,0 +1,21 @@
+# Git settings shared by both Macs.
+#
+# This file is NOT picked up automatically: git reads ~/.config/git/config only
+# when ~/.gitconfig does not exist, and it does. Wire it up once per machine:
+#
+#   git config --global include.path "~/.config/git/config"
+#
+# Keep the tilde quoted so git stores it literally and expands it itself - the
+# two machines have different user names.
+#
+# Identity stays in ~/.gitconfig: user.email differs between the private and
+# the company Mac, so it must not be versioned here.
+
+[init]
+	defaultBranch = main
+
+[push]
+	# Push a branch that has no upstream instead of refusing: git creates
+	# origin/<branch> and sets it as the upstream. Without this, the gp
+	# alias fails on every freshly created branch.
+	autoSetupRemote = true

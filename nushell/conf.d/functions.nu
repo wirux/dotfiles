@@ -24,6 +24,23 @@ def mkcd [dir: string] {
     cd $dir
 }
 
+# gm - go back to the repo's default branch and pull. Reads origin/HEAD rather
+# than assuming main, because some repos are still on master. `complete` keeps
+# a missing origin/HEAD from aborting the whole command.
+def gm [] {
+    mut head = (git symbolic-ref --quiet --short refs/remotes/origin/HEAD | complete | get stdout | str trim)
+    if ($head | is-empty) {
+        # A fresh clone usually has origin/HEAD, but `git remote add` never sets it.
+        git remote set-head origin --auto | complete | ignore
+        $head = (git symbolic-ref --quiet --short refs/remotes/origin/HEAD | complete | get stdout | str trim)
+    }
+    if ($head | is-empty) {
+        error make --unspanned { msg: "gm: no origin/HEAD - try: git remote set-head origin --auto" }
+    }
+    git checkout ($head | str replace -r '^origin/' '')
+    git pull
+}
+
 def peek [pattern: string] {
   let files = (glob $pattern)
   let col = (open ($files.0) | columns | input list "select key")
