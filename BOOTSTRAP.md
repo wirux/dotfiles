@@ -4,9 +4,9 @@ Instructions for an **agent** bringing a fresh (or half-configured) Mac up to th
 state of the reference machine, and proving it end to end.
 
 The repo is cloned **as `~/.config` itself**, not into a subfolder. Most tools
-find their config there natively — only three things need explicit wiring
-(§3). The rest of this document is about dependencies, verification, and the
-steps a machine cannot do for itself.
+find their config there natively — only a handful of things need explicit
+wiring (§3). The rest of this document is about dependencies, verification, and
+the steps a machine cannot do for itself.
 
 ---
 
@@ -94,7 +94,7 @@ harmless. Report which ones are missing; do not install them unprompted.
 brew install --cask karabiner-elements ghostty font-hack-nerd-font
 ```
 
-`iterm2` only if the human wants it (see §6.4). `logi-options+` is needed once,
+`iterm2` only if the human wants it (see §6.5). `logi-options+` is needed once,
 to pair the mouse to this machine's Bolt receiver (§6.6).
 
 ### 2.4 Verify
@@ -151,6 +151,8 @@ ls -d ~/.tmux/plugins/tpm
 (`-d`, not plain `-l` — otherwise the listing follows the nushell symlink into
 the directory and you cannot see whether the link exists at all.)
 
+Pass: all three are symlinks pointing into `~/.config`, and tpm exists.
+
 ### 3.1 Shared git settings
 
 `git/config` holds the settings both machines want — notably
@@ -176,8 +178,6 @@ git config --get push.autoSetupRemote     # true
 git config --get init.defaultBranch       # main
 git config --get user.email               # the right address for THIS machine
 ```
-
-Pass: all three are symlinks pointing into `~/.config`, and tpm exists.
 
 ---
 
@@ -208,9 +208,9 @@ m1ddc display list
 |---|---|
 | `mxbolt` prints host/slot | receiver found, device index auto-discovered — done |
 | `Zadne urzadzenie na odbiorniku nie wspiera ChangeHost` | receiver is visible but the mouse is not paired to **it** → §6.6 |
-| `Nie moge otworzyc odbiornika` | no Bolt receiver on this machine's USB → §6.5 |
+| `Nie moge otworzyc odbiornika` | no Bolt receiver on this machine's USB → §6.6 |
 | `mon status` lists both monitors | DDC works |
-| `mon status` says `unknown` | that monitor is not reachable over DDC from here → §6.5 (no hub/dock passes DDC) |
+| `mon status` says `unknown` | that monitor is not reachable over DDC from here → §6.6 (no hub/dock passes DDC) |
 
 ---
 
